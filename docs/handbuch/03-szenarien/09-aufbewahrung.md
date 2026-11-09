@@ -48,8 +48,10 @@ zwei Monate wöchentlich, ein Jahr monatlich. Der Backupserver kann mehr behalte
 von zsync decken dasselbe ab.
 
 ## Platz
-Ein Snapshot belegt den Platz der Blöcke, die sich seit ihm geändert haben. Wie viel die Snapshots eines Replikats
-belegen:
+Ein Snapshot hält die Blöcke fest, die im Dataset nach seinem Zeitpunkt überschrieben oder gelöscht wurden (siehe
+[ZFS-Grundlagen](../01-konzept/03-zfs-grundlagen.md)). Halten mehrere Snapshots denselben Block, zählt er bei keinem von
+ihnen in `used`, nur in der Summe `usedbysnapshots`; die Werte der einzelnen Snapshots ergeben zusammen also weniger.
+Wie viel die Snapshots eines Replikats belegen:
 ```bash
 conf=/etc/bashclub/pve1.conf
 ( . "$conf"; zfs list -r -o name,used,usedbysnapshots,refer "$target" )

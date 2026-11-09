@@ -7,8 +7,8 @@ outline_id: cfa74a15-4e96-44e3-86e4-60f752400620
 ## Was Platz braucht
 - **Die Daten selbst:** etwa so viel wie auf der Quelle (`refer` der Datasets); die Kompression der Quelle bleibt
   erhalten, weil zsync raw überträgt.
-- **Snapshots:** je Snapshot die Blöcke, die sich seitdem geändert haben. Je mehr Snapshots und je höher die
-  Änderungsrate, desto mehr. Siehe [Aufbewahrungsstufen](../03-szenarien/09-aufbewahrung.md).
+- **Snapshots:** die alten Blöcke, die im Dataset nach dem jeweiligen Snapshot überschrieben oder gelöscht wurden. Je
+  mehr Snapshots und je höher die Änderungsrate, desto mehr. Siehe [Aufbewahrungsstufen](../03-szenarien/09-aufbewahrung.md).
 - **Alte Ketten nach einem Rollback** (ab 2.0): Bis der Admin entscheidet, belegen sie zusätzlich ihren Platz.
 - **Replikate ohne Quelle:** bleiben, bis der Admin sie löscht.
 - **Angefangene Übertragungen** (`transfer_resume=1`): der empfangene Teil, bis der nächste Lauf fortsetzt.
