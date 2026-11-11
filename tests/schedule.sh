@@ -65,5 +65,18 @@ no "Pfad mit .." valid_path /var/log/../etc/passwd
 no "Pfad mit %" valid_path /var/log/%n.log
 no "Pfad relativ" valid_path log/pve1.log
 
+
+# checkzfs_prefix: welche anderen Configs es schon nutzen (ohne Eintrag: zsync)
+pd=$(mktemp -d); trap 'rm -rf "$pd"' EXIT
+printf 'checkzfs_prefix=zsync\n' > "$pd/a.conf"; printf 'target=x\n' > "$pd/b.conf"
+printf "checkzfs_prefix='zsync-c'\n" > "$pd/c.conf"; printf 'checkzfs_prefix=zsync\n' > "$pd/a.conf.example"
+equal "zsync: mit Eintrag und ohne Eintrag" "$pd/a.conf $pd/b.conf" "$(echo $(prefix_users "$pd" "$pd/new.conf" zsync))"
+equal "eigene Config zählt nicht" "$pd/b.conf" "$(prefix_users "$pd" "$pd/a.conf" zsync)"
+equal "Wert in Anführungszeichen" "$pd/c.conf" "$(prefix_users "$pd" "$pd/new.conf" zsync-c)"
+equal "freies Präfix" "" "$(prefix_users "$pd" "$pd/new.conf" zsync-new)"
+yes "Präfix mit Punkt" valid_prefix zsync-pverz1.spille-it.de
+no "Präfix mit Leerzeichen" valid_prefix "a b"
+no "Präfix leer" valid_prefix ""
+
 echo "$passed/$total bestanden"
 [ $passed -eq $total ]

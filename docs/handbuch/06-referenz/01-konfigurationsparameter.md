@@ -44,7 +44,7 @@ oder `|` stehen in Anführungszeichen. Die Vorlage mit allen Parametern und Komm
 | `monitor_engine` | leer (`checkzfs`, wenn installiert, sonst `internal`) | `internal` | `internal` | 2.0 |
 | `checkzfs_disabled` | `0` | `0` | `0` | 1.0 |
 | `checkzfs_local` | `0` | `0` | `0` | 1.0 |
-| `checkzfs_prefix` | `zsync` | `zsync` | `zsync` | 1.0 |
+| `checkzfs_prefix` | `zsync` | `zsync` | `zsync-<name>` (gefragt) | 1.0, Setup ab 2.0 |
 | `checkzfs_max_age` | `1500,6000` | ebenso | ebenso | 1.0 |
 | `checkzfs_max_snapshot_count` | `150,165` | ebenso | ebenso | 1.0 |
 | `checkzfs_spool` | `0` | `0` | `0` | 1.0 |
@@ -240,7 +240,9 @@ Größer als `0` schaltet die Services je Dataset ab, mit beiden Engines. Der Se
 Präfix der Services je Dataset. Ab 2.0 auch der Name der Spool-Datei (`<checkzfs_spool_maxage>_<checkzfs_prefix>`) und
 des Services der Config (`<checkzfs_prefix> <config>`). **Jede Replikation braucht ein eigenes Präfix**, z. B.
 `zsync-<config>`: Mit demselben Präfix überschreiben sich Configs, die in denselben Spool schreiben, gegenseitig die
-Datei, und ihre Services kollidieren in Checkmk. Das Setup setzt es nicht.
+Datei, und ihre Services kollidieren in Checkmk. Ab 2.0 schlägt das Setup `zsync-<name>` vor und lehnt ein Präfix
+ab, das eine andere Config schon nutzt; teilen sich zwei Configs trotzdem eine Spool-Datei, warnt der Lauf (siehe
+[Meldungen](08-meldungen.md)).
 
 ### `checkzfs_max_age`
 Alter des neuesten gemeinsamen Snapshots je Dataset in Minuten, `warn,crit`. Mit `monitor_engine=internal` zählen nur

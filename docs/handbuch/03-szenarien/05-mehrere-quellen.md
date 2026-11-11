@@ -26,7 +26,7 @@ trennen die Quellen bereits:
 | Benutzer auf dem Backupserver | `zsync-<name>`, Rechte nur auf sein Target |
 | Benutzer auf der Quelle | `zsync-<backupserver>-<name>`, gilt nur für diese Quelle |
 | Timer | `bashclub-zsync@<name>.timer` |
-| Präfix im Monitoring | `checkzfs_prefix=zsync-<name>` (von Hand, siehe unten) |
+| Präfix im Monitoring | `checkzfs_prefix=zsync-<name>` (Setup ab 2.0, siehe unten) |
 
 Ein Target gehört genau einer Config. Liegen Datasets einer anderen Config im Target, meldet zsync sie als Replikate ohne
 Quelle.
@@ -34,8 +34,12 @@ Quelle.
 ## Monitoring
 **Jede Replikation braucht ein eigenes `checkzfs_prefix`.** Alle Configs eines Backupservers schreiben in denselben
 Spool. Mit demselben Präfix hätten sie dieselbe Spool-Datei, jeder Lauf würde die Services der anderen Configs
-überschreiben, und in Checkmk kollidierten die Services. Das Setup setzt das Präfix nicht; nach dem Setup jeder Config,
-vor ihrem ersten Lauf, mit dem Namen der Config in der ersten Zeile (siehe [Standardfall](01-standardfall.md), Schritt 5):
+überschreiben, und in Checkmk kollidierten die Services. Ab 2.0 gibt das Setup jeder neuen Config ihr eigenes Präfix
+(`zsync-<name>`, oder `--checkzfs-prefix`) und lehnt ein Präfix ab, das eine andere Config schon nutzt. Teilen sich zwei
+Configs trotzdem eine Spool-Datei, z. B. von Hand angelegte oder aus 1.0 übernommene, nennt jeder Lauf die andere Config
+im Log (`[WARN] … has the same checkzfs_prefix=…`).
+
+Eine bestehende Config ohne eigenes Präfix, vor ihrem nächsten Lauf, mit dem Namen der Config in der ersten Zeile:
 ```bash
 name=kunde1-pve
 sed -i "s/^checkzfs_prefix=.*/checkzfs_prefix=zsync-$name/" "/etc/bashclub/$name.conf"

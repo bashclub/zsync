@@ -66,7 +66,8 @@ meldet das.
 **Jede Replikation braucht ein eigenes `checkzfs_prefix`.** Das Präfix bestimmt den Namen der Spool-Datei und der
 Services. Zwei Configs mit demselben Präfix, die in denselben Spool schreiben (mehrere Configs auf einem Backupserver,
 oder mehrere Backupserver mit Spool auf derselben Quelle), überschreiben sich gegenseitig die Datei, und ihre Services
-kollidieren in Checkmk. Das Setup setzt das Präfix nicht; der Admin wählt es, z. B. `zsync-<config>`.
+kollidieren in Checkmk. Ab 2.0 schlägt das Setup `zsync-<config>` vor und lehnt ein Präfix ab, das eine andere Config
+schon nutzt; teilen sich zwei Configs trotzdem eine Spool-Datei, nennt der Lauf das im Log.
 
 ## Wie alt darf der letzte Lauf sein
 Ab 2.0 lernt der Service der Config das Intervall selbst: Er nimmt den Median der Abstände der letzten 10 Starts. Bis

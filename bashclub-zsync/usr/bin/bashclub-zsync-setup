@@ -6,6 +6,8 @@
 #   - user zsync-<backup host>-<job> on the source (package bashclub-zsync-source): key restricted to the address
 #     of this host and to the commands of bashclub-zsync, permissions only on the datasets with the tag
 #   - configuration with the defaults of new configurations, systemd timer (trigger=systemd, schedule)
+#   - its own checkzfs_prefix (spool file and Checkmk services), default zsync-<name>; a prefix another configuration
+#     uses is refused
 # Asks for each setting (default in brackets), or takes them from the options (--yes: no questions).
 # The source is set up over ssh as its management user zsync (sudo bashclub-zsync-job-user) or as root.
 
@@ -36,6 +38,7 @@ usage: $prog [options] <name>
     --label <label>         snapshot label (zsync-<this host>)
     --filter "<labels>"     labels to replicate and how many snapshots of each stay on this host, independent of the
                             source (hourly=24|daily=30|weekly=8|monthly=12|<label>=<keep on the source>)
+    --checkzfs-prefix <p>   prefix of the Checkmk services and the spool file, own per configuration (zsync-<name>)
     --login auto|zsync|root login on the source to set it up (auto: zsync, then root)
     --root                  no job users: replicate as root with root@<source> (as before 2.0)
     --autorun               removable disk (bashclub-zsync-disk, zsync-autorun runs it as root): trigger=autorun,
@@ -71,7 +74,7 @@ job_name() {
     echo "${job:0:26}"
 }
 
-source= port= target= tag= tag_datasets= schedule= keep= label= filter= login=auto as_root=0 autorun=0 external=0 run=0 yes=0 name=
+source= port= target= tag= tag_datasets= schedule= keep= label= filter= prefix= login=auto as_root=0 autorun=0 external=0 run=0 yes=0 name=
 while [ $# -gt 0 ]; do
     case $1 in
         -s|--source) source=$2; shift ;;
@@ -83,6 +86,7 @@ while [ $# -gt 0 ]; do
         --keep) keep=$2; shift ;;
         --filter) filter=$2; shift ;;
         --label) label=$2; shift ;;
+        --checkzfs-prefix) prefix=$2; shift ;;
         --login) login=$2; shift ;;
         --root) as_root=1 ;;
         --autorun) autorun=1 ;;
@@ -135,6 +139,12 @@ for entry in "${entries[@]}"; do
     valid_label "${entry%%=*}" && [[ $entry != *=* || ${entry#*=} =~ ^([0-9]+|source)$ ]] \
         || die "invalid entry '$entry' in the labels (label, label=<number> or label=source, separated by |)"
 done
+# monitoring: each configuration its own prefix, otherwise two runs write the same spool file
+# (<checkzfs_spool_maxage>_<checkzfs_prefix>) and only one of them is monitored
+ask prefix "Checkmk prefix (checkzfs_prefix, own per configuration)" "zsync-$name"
+valid_prefix "$prefix" || die "invalid checkzfs_prefix '$prefix' (letters, digits, _ . : -)"
+users=$(prefix_users "$conf_dir" "$conf" "$prefix")
+[[ -z $users ]] || die "checkzfs_prefix '$prefix' is used by $(echo $users) already: both would write the same spool file, give this configuration its own (--checkzfs-prefix)"
 [[ $source == "local" ]] && as_root=1
 
 job=$(job_name "$name")
@@ -150,6 +160,7 @@ if [ $autorun -eq 1 ]; then echo "schedule       removable disk (zsync-autorun),
 elif [ $external -eq 1 ]; then echo "schedule       started by another tool (trigger=external), snapshots $label (keep $keep)"
 else echo "schedule       $schedule, snapshots $label (keep $keep)"; fi
 echo "keep here      $filter"
+echo "monitoring     checkzfs_prefix $prefix (services \"$prefix $name\", $prefix:<source>#<dataset>)"
 if [ $as_root -eq 1 ]; then echo "users          root"
 elif [ $autorun -eq 1 ]; then echo "users          root on $host, $source_user on $source"
 else echo "users          $user on $host, $source_user on $source"; fi
@@ -200,7 +211,7 @@ bashclub-zsync -c "$conf" > /dev/null 2>&1
 [[ -f $conf ]] || die "creating $conf with bashclub-zsync failed"
 { set_conf_value "$conf" target "$target" && set_conf_value "$conf" sshport "$port" && set_conf_value "$conf" tag "$tag" \
     && set_conf_value "$conf" zfs_auto_snapshot_keep "$keep" && set_conf_value "$conf" zfs_auto_snapshot_label "$label" \
-    && set_conf_value "$conf" snapshot_filter "$filter"; } \
+    && set_conf_value "$conf" snapshot_filter "$filter" && set_conf_value "$conf" checkzfs_prefix "$prefix"; } \
     || die "writing $conf failed"
 if [ $autorun -eq 1 ]; then
     set_conf_value "$conf" trigger autorun

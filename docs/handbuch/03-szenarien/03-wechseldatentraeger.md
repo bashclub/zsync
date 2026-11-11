@@ -32,11 +32,8 @@ von root, weil `zsync-autorun` als root läuft.
 Eigenes Label je Platte (`zsync-usb-backup1`): Bei mehreren Platten im Wechsel löscht die Rotation der einen Platte
 sonst die Snapshots, auf denen die andere aufsetzt.
 
-Monitoring vorbereiten, wie für jede Replikation (eigenes Präfix, siehe [Standardfall](01-standardfall.md), Schritt 5):
-```bash
-label=usb-backup1
-sed -i "s/^checkzfs_prefix=.*/checkzfs_prefix=zsync-$label/" "/etc/bashclub/$label.conf"
-```
+Das Setup gibt der Config ein eigenes Präfix im Monitoring (`checkzfs_prefix=zsync-usb-backup1`, siehe
+[Standardfall](01-standardfall.md), Schritt 5).
 
 ## 2. Platte vorbereiten
 Geeignete Platten anzeigen (nicht eingehängt, in keinem Pool, ohne LVM, RAID oder LUKS):

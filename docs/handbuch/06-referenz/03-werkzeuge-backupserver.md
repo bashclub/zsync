@@ -27,6 +27,7 @@ bashclub-zsync-setup [options] <name>
 | `--keep <n>` | Snapshots je Label auf der Quelle (Engine `internal`) | `14` |
 | `--label <label>` | Label der Snapshots von zsync | `zsync-<dieser Host>` |
 | `--filter "<labels>"` | Labels und wie viele davon hier bleiben | `hourly=24\|daily=30\|weekly=8\|monthly=12\|<label>=<keep>` |
+| `--checkzfs-prefix <p>` | Präfix der Spool-Datei und der Services in Checkmk; ein Präfix, das eine andere Config schon nutzt, lehnt das Setup ab | `zsync-<name>` |
 | `--login auto\|zsync\|root` | Anmeldung an der Quelle für die Einrichtung (`auto`: erst `zsync`, dann root) | `auto` |
 | `--root` | ohne Job-Benutzer, als root wie vor 2.0 | – |
 | `--autorun` | Config für einen Wechseldatenträger (`trigger=autorun`, kein Timer, läuft als root) | – |

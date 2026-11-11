@@ -894,6 +894,28 @@ for setting in target source sshport tag snapshot_filter min_keep zfs_auto_snaps
 done
 log "$config_log\n"
 
+#### another configuration of this host with the same spool file (checkzfs_prefix and checkzfs_spool_maxage, both
+# local or both on the same source): the runs replace each other's file, one of them is not monitored; only a
+# message, configurations this user cannot read are skipped
+function spool_place() { # <source> <checkzfs_spool> <checkzfs_local>
+    if [[ $2 != 0 && $3 == 0 && $1 != local ]]; then echo "${1#*@}"; else echo local; fi
+}
+function conf_setting() { # <file> <key> <default>: last line key=..., quotes removed, as bashclub-zsync-timer reads it
+    local value
+    value=$(sed -nE "s/^[[:space:]]*$2=//p" "$1" 2> /dev/null | tail -1)
+    value=${value#[\"\']}; value=${value%%[\"\'[:space:]]*}
+    echo "${value:-$3}"
+}
+own_place=$(spool_place "$source" "$checkzfs_spool" "$checkzfs_local")
+for other in "$(dirname "$conf_path")"/*.conf; do
+    [[ -f $other && -r $other && $(readlink -m "$other") != "$conf_path" ]] || continue
+    [[ $(conf_setting "$other" checkzfs_prefix zsync) == "$checkzfs_prefix" ]] || continue
+    [[ $(conf_setting "$other" checkzfs_spool_maxage 87000) == "$checkzfs_spool_maxage" ]] || continue
+    [[ $(spool_place "$(conf_setting "$other" source user@host)" "$(conf_setting "$other" checkzfs_spool 0)" \
+        "$(conf_setting "$other" checkzfs_local 0)") == "$own_place" ]] || continue
+    log "[WARN] $other has the same checkzfs_prefix=$checkzfs_prefix: both write the spool file ${checkzfs_spool_maxage}_$checkzfs_prefix ($([[ $own_place == local ]] && echo "on this host" || echo "on $own_place")), the monitoring shows only one of them. Give each configuration its own checkzfs_prefix, e.g. checkzfs_prefix=zsync-$(basename "$conf_path" .conf) (the Checkmk services get the new name)."
+done
+
 #### hooks before the run (inside the lock of the run): a failing one skips the run
 if [ $status_mode -eq 0 ]; then
     status hooks
