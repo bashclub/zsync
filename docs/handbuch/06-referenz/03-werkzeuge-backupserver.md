@@ -24,8 +24,8 @@ bashclub-zsync-setup [options] <name>
 | `--tag <property>` | Tag der Datasets auf der Quelle | `bashclub:zsync` |
 | `--tag-datasets "<ds> …"` | setzt das Tag (`all`) auf diese Datasets der Quelle; nur mit Anmeldung als root | – |
 | `--schedule "<cron>"` | Zeitplan | `*/15 * * * *` |
-| `--keep <n>` | Snapshots je Label auf der Quelle (Engine `internal`) | `14` |
-| `--label <label>` | Label der Snapshots von zsync | `zsync-<dieser Host>` |
+| `--keep <n>` | Snapshots, die zsync auf der Quelle anlegt und dort behält (Engine `internal`); `0`: keine eigenen, zsync repliziert die eines anderen Werkzeugs | `14` |
+| `--label <label>` | Label der Snapshots von zsync; mit `--keep 0` nicht gefragt | `zsync-<dieser Host>` |
 | `--filter "<labels>"` | Labels und wie viele davon hier bleiben | `hourly=24\|daily=30\|weekly=8\|monthly=12\|<label>=<keep>` |
 | `--checkzfs-prefix <p>` | Präfix der Spool-Datei und der Services in Checkmk; ein Präfix, das eine andere Config schon nutzt, lehnt das Setup ab | `zsync-<name>` |
 | `--login auto\|zsync\|root` | Anmeldung an der Quelle für die Einrichtung (`auto`: erst `zsync`, dann root) | `auto` |

@@ -58,9 +58,14 @@ Die Vorschläge:
 | Target | `<erster Pool>/zsync/pve1` |
 | Tag | `bashclub:zsync` |
 | Zeitplan | `*/15 * * * *` (alle 15 Minuten) |
-| Snapshots je Label auf der Quelle | `14` |
+| Snapshots, die zsync auf der Quelle anlegt und dort behält | `14` |
 | Label der Snapshots von zsync | `zsync-<backupserver>` |
 | Aufbewahrung hier | `hourly=24\|daily=30\|weekly=8\|monthly=12\|zsync-<backupserver>=14` |
+| Präfix im Monitoring (`checkzfs_prefix`) | `zsync-pve1` |
+
+Legt auf der Quelle schon ein anderes Werkzeug die Snapshots an (zfs-auto-snapshot, Proxmox), bei den Snapshots `0`
+antworten: zsync legt dann keine eigenen an und repliziert die vorhandenen. Nach dem Label fragt das Setup dann nicht,
+und die Aufbewahrung hier enthält nur `hourly`, `daily`, `weekly` und `monthly`.
 
 Nach der Zusammenfassung und `y` legt das Setup an:
 - `/etc/bashclub/pve1.conf` mit den Defaults neuer Configs (Engine `internal`, `strict`, Bookmark, Hold, Resume,

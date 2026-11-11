@@ -705,6 +705,13 @@ EOT
   check "Fragen: Antworten übernommen" grep -q "source         localhost (port 2222)" <<< "$out"
   check "Fragen: Zeitplan übernommen" grep -q "schedule       0 5 \* \* \*, snapshots zsync-$host (keep 7)" <<< "$out"
   check "Fragen: Abbruch ändert nichts" not test -e /etc/bashclub/zci-setup5.conf
+  # keep 0: zsync legt keine Snapshots an, keine Frage nach dem Label, kein Label im Filter
+  out=$(printf 'localhost\n\n\n\n\n0\n\n\nn\n' | bashclub-zsync-setup zci-setup5 2>&1)
+  check "keep 0: keine Frage nach dem Label" not grep -q "Snapshot label" <<< "$out"
+  check "keep 0: keine eigenen Snapshots" grep -q "no snapshots of its own (keep 0)" <<< "$out"
+  check "keep 0: Filter ohne Label von zsync" grep -qx "keep here      hourly=24|daily=30|weekly=8|monthly=12" <<< "$out"
+  check "keep 0: Präfix zsync-<name>" grep -q "checkzfs_prefix zsync-zci-setup5 " <<< "$out"
+  check "keep 0: Abbruch ändert nichts" not test -e /etc/bashclub/zci-setup5.conf
   # --root im lokalen Modus: keine Jobbenutzer
   out=$(bashclub-zsync-setup -y -s local -t "$ZCI_POOL_DST/setup4" zci-setup4 2>&1); rc=$?
   equal "Setup lokal als root" 0 "$rc" || echo "$out" | tail -5 | sed 's/^/       /'
