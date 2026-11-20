@@ -735,27 +735,26 @@ MIT license; their notice is kept in the copyright file of the packages (`/usr/s
 Contributions: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 
-# Nutzung, Gewährleistung und Support
+# Nutzung, Gewährleistung und Haftung
 
-bashclub-zsync ist freie Software und wird unentgeltlich unter der GPL-3.0-or-later veröffentlicht. Private Nutzung, etwa
-im Homelab, ist ausdrücklich geduldet, erfolgt aber auf eigene Gefahr. Jede Nutzung geschieht in eigener Verantwortung
-und ohne Gewährleistung, wie in der Lizenz beschrieben. Aus der Veröffentlichung entsteht kein Vertrag und kein Anspruch auf
-Support, Fehlerbehebung, Updates oder bestimmte Eigenschaften.
+bashclub-zsync ist freie Software. Sie wird unentgeltlich und außerhalb einer Geschäftstätigkeit unter der
+GPL-3.0-or-later bereitgestellt: ohne Preis, ohne personenbezogene Daten als Gegenleistung und ohne Vertrag. Private
+Nutzung ist ausdrücklich geduldet und erfolgt auf eigene Gefahr. Die Software kommt ohne Gewährleistung, wie in der
+Lizenz beschrieben; ein Anspruch auf Support, Fehlerbehebung oder Updates besteht nicht.
 
-Support, Einrichtung und Betrieb bietet Spille IT Solutions ausschließlich Unternehmen, Selbstständigen und
-Organisationen (Unternehmer im Sinne von § 14 BGB) in einem gesonderten Vertrag an. Ein Angebot an Verbraucher besteht
-nicht.
+Spille IT Solutions verkauft diese Software nicht. Dienstleistungen rund um ihren Einsatz bietet sie ausschließlich
+Unternehmern im Sinne von § 14 BGB in einem gesonderten Vertrag an; ein Angebot an Verbraucher besteht nicht.
 
-Die Haftung für Vorsatz und grobe Fahrlässigkeit sowie andere zwingende gesetzliche Ansprüche bleiben unberührt.
+Die Haftung ist ausgeschlossen, soweit das gesetzlich zulässig ist. Zwingende gesetzliche Haftung bleibt unberührt.
 
-### Use, warranty and support
+### Use, warranty and liability
 
-bashclub-zsync is free software, published free of charge under GPL-3.0-or-later. Private use, e.g. in a homelab,
-is expressly tolerated, but at your own risk. Any use is at your own responsibility and without warranty as set out in
-the licence. Publishing it creates no contract and no claim to support, fixes, updates or particular features. Spille IT
-Solutions offers support, setup and operation only to businesses, self-employed professionals and organisations under
-a separate contract; there is no offer to consumers. Liability for intent and gross negligence and other mandatory
-statutory rights remain unaffected.
+bashclub-zsync is free software, supplied free of charge and outside the course of a commercial activity under
+GPL-3.0-or-later: no price, no personal data in return, no contract. Private use is expressly tolerated and at your own
+risk. The software comes without warranty as set out in the licence; there is no claim to support, fixes or updates.
+Spille IT Solutions does not sell this software; it offers services around its use only to businesses under a separate
+contract, not to consumers. Liability is excluded to the extent permitted by law; mandatory statutory liability
+remains unaffected.
 
 
 # Author
