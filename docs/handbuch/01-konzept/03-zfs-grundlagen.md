@@ -9,8 +9,11 @@ Monitoring.
 
 ## Snapshot
 Ein Snapshot ist ein schreibgeschützter Stand eines Datasets zu einem Zeitpunkt, z. B.
-`rpool/data/vm-100-disk-0@zfs-auto-snap_daily-2026-10-19-0000`. Er belegt nur den Platz der Blöcke, die sich seitdem
-geändert haben. zsync überträgt Snapshots, nie den laufenden Stand eines Datasets.
+`rpool/data/vm-100-disk-0@zfs-auto-snap_daily-2026-10-19-0000`. Beim Anlegen belegt er keinen zusätzlichen Platz, er
+teilt alle Blöcke mit dem Dataset. Werden Daten danach überschrieben oder gelöscht, hält er die alten Blöcke fest: Sein
+Platz wächst mit den Änderungen **nach** seinem Zeitpunkt. Was sich gegenüber dem **vorigen** Snapshot geändert hat, ist
+eine andere Größe: Das überträgt eine inkrementelle Replikation (Property `written`). zsync überträgt Snapshots, nie den
+laufenden Stand eines Datasets.
 
 ## GUID
 Jeder Snapshot hat eine eindeutige Nummer, die GUID. Ein übertragener Snapshot hat auf dem Backupserver dieselbe GUID
