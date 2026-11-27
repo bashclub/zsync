@@ -33,7 +33,20 @@ set_conf_value() {
     fi
 }
 
+# configurations in <dir> other than <file> with this checkzfs_prefix (not set: zsync, as bashclub-zsync uses it)
+prefix_users() {
+    local dir=$1 file=$2 prefix=$3 other value
+    for other in "$dir"/*.conf; do
+        [[ -f $other && $other != "$file" ]] || continue
+        value=$(conf_value "$other" checkzfs_prefix)
+        [[ ${value:-zsync} == "$prefix" ]] && echo "$other"
+    done
+    return 0
+}
+
 #### checks of values from options, questions and cron jobs
+# checkzfs_prefix: part of the spool file and of the Checkmk service names
+valid_prefix() { [[ $1 =~ ^[A-Za-z0-9_.:-]+$ ]]; }
 # dataset or pool: components of letters, digits and _ . : - separated by /
 valid_dataset() { [[ $1 =~ ^[A-Za-z0-9][A-Za-z0-9_.:-]*(/[A-Za-z0-9_.:-]+)*$ ]]; }
 # host name, IPv4 or IPv6 address

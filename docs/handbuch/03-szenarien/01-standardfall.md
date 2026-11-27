@@ -58,9 +58,14 @@ Die Vorschläge:
 | Target | `<erster Pool>/zsync/pve1` |
 | Tag | `bashclub:zsync` |
 | Zeitplan | `*/15 * * * *` (alle 15 Minuten) |
-| Snapshots je Label auf der Quelle | `14` |
+| Snapshots, die zsync auf der Quelle anlegt und dort behält | `14` |
 | Label der Snapshots von zsync | `zsync-<backupserver>` |
 | Aufbewahrung hier | `hourly=24\|daily=30\|weekly=8\|monthly=12\|zsync-<backupserver>=14` |
+| Präfix im Monitoring (`checkzfs_prefix`) | `zsync-pve1` |
+
+Legt auf der Quelle schon ein anderes Werkzeug die Snapshots an (zfs-auto-snapshot, Proxmox), bei den Snapshots `0`
+antworten: zsync legt dann keine eigenen an und repliziert die vorhandenen. Nach dem Label fragt das Setup dann nicht,
+und die Aufbewahrung hier enthält nur `hourly`, `daily`, `weekly` und `monthly`.
 
 Nach der Zusammenfassung und `y` legt das Setup an:
 - `/etc/bashclub/pve1.conf` mit den Defaults neuer Configs (Engine `internal`, `strict`, Bookmark, Hold, Resume,
@@ -79,12 +84,12 @@ Alle Optionen: [Werkzeuge auf dem Backupserver](../06-referenz/03-werkzeuge-back
 ## 5. Monitoring vorbereiten
 Jede Replikation braucht ein eigenes `checkzfs_prefix`. Es bestimmt den Namen der Spool-Datei und der Services in
 Checkmk. Zwei Replikationen mit demselben Präfix überschreiben sich gegenseitig die Spool-Datei, und in Checkmk
-kollidieren ihre Services. Das Setup setzt es nicht. Mit dem Namen der Config in der ersten Zeile:
+kollidieren ihre Services. Ab 2.0 fragt das Setup danach (Vorschlag `zsync-<name>`, ohne Fragen
+`--checkzfs-prefix`) und lehnt ein Präfix ab, das eine andere Config schon nutzt. Nachsehen, mit dem Namen der Config
+in der ersten Zeile:
 ```bash
 name=pve1
-conf=/etc/bashclub/$name.conf
-sed -i "s/^checkzfs_prefix=.*/checkzfs_prefix=zsync-$name/" "$conf"
-grep -E '^(checkzfs_prefix|monitor_engine)=' "$conf"
+grep -E '^(checkzfs_prefix|monitor_engine)=' "/etc/bashclub/$name.conf"
 ```
 Die Snapshots je Dataset prüft zsync bei neuen Configs selbst (`monitor_engine=internal`, ab 2.0); checkzfs ist dafür
 nicht nötig.

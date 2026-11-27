@@ -13,15 +13,14 @@ Je Knoten eine Config, wie im [Standardfall](01-standardfall.md):
 ```bash
 for source in pve1 pve2 pve3; do
   bashclub-zsync-setup --yes --source "$source" "$source"
-  sed -i "s/^checkzfs_prefix=.*/checkzfs_prefix=zsync-$source/" "/etc/bashclub/$source.conf"
   systemctl start "bashclub-zsync@$source.service"
 done
 ```
 Vorher auf jedem Knoten `bashclub-zsync-source` installieren, `rpool/data` auswählen und den Zugang für das Setup
 einrichten. Jede Config hat ihr eigenes Target (`<pool>/zsync/pve1`, …).
 
-Jede Config bekommt ein eigenes `checkzfs_prefix` (`zsync-pve1`, …), damit sich ihre Spool-Dateien und Services in
-Checkmk nicht überschreiben.
+Jede Config bekommt vom Setup ein eigenes `checkzfs_prefix` (`zsync-pve1`, …), damit sich ihre Spool-Dateien und
+Services in Checkmk nicht überschreiben.
 
 ## Wenn eine VM den Knoten wechselt
 Die Disks der VM verschwinden auf dem alten Knoten und entstehen auf dem neuen:

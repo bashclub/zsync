@@ -672,6 +672,17 @@ case_setup() {
   echo "from=\"127.0.0.1,::1\" $rootkey" > /var/lib/zsync/.ssh/authorized_keys; chown zsync: /var/lib/zsync/.ssh/authorized_keys
   check "Setup als Verwaltungsbenutzer" bashclub-zsync-setup -y -s localhost -t "$ZCI_POOL_DST/setup2" --login zsync zci-setup2
   check "Jobbenutzer über zsync angelegt" id "zsync-$(echo "$host-zci-setup2" | tr 'A-Z_.' 'a-z--' | cut -c1-26)"
+  # checkzfs_prefix: je Config ein eigenes (zsync-<name>), ein vergebenes wird abgewiesen
+  equal "Config: eigenes checkzfs_prefix" "checkzfs_prefix=zsync-zci-setup2" "$(grep '^checkzfs_prefix=' /etc/bashclub/zci-setup2.conf)"
+  check "vergebenes checkzfs_prefix abgewiesen" not bashclub-zsync-setup -y -s localhost --login root -t "$ZCI_POOL_DST/setup9" --checkzfs-prefix zsync-zci-setup2 zci-setup9
+  check "vergebenes checkzfs_prefix: keine Config" not test -e /etc/bashclub/zci-setup9.conf
+  # Lauf mit demselben checkzfs_prefix wie eine andere Config: Warnung mit deren Namen
+  local prefix_before since; prefix_before=$(grep '^checkzfs_prefix=' "$conf_s"); since=$(date '+%F %T')
+  sed -i 's/^checkzfs_prefix=.*/checkzfs_prefix=zsync-zci-setup2/' "$conf_s"
+  systemctl start --wait bashclub-zsync@$name.service
+  check "gleiches checkzfs_prefix: Warnung nennt die andere Config" grep -q "/etc/bashclub/zci-setup2.conf has the same checkzfs_prefix=zsync-zci-setup2" <<< "$(journalctl -u bashclub-zsync@$name.service --since "$since" --no-pager)"
+  sed -i "s/^checkzfs_prefix=.*/$prefix_before/" "$conf_s"
+  rm -f /var/lib/check_mk_agent/spool/87000_zsync-zci-setup2
   check "--tag-datasets nur als root" not bashclub-zsync-setup -y -s localhost -t "$ZCI_POOL_DST/setup3" --login zsync --tag-datasets "$ZCI_POOL_SRC/other" zci-setup3
   check "--tag-datasets abgewiesen, bevor etwas angelegt wird" not test -e /etc/bashclub/zci-setup3.conf
   # ungültige Eingaben: abgewiesen, bevor etwas angelegt wird
@@ -680,6 +691,7 @@ case_setup() {
     check "ungültig abgewiesen: $opt $value" not bashclub-zsync-setup -y -s localhost --login root -t "$ZCI_POOL_DST/bad" "$opt" "$value" zci-bad
   done << 'EOT'
 -s	pve1;id
+--checkzfs-prefix	a b
 -p	70000
 -t	zci-dst/a$(id)
 --tag	nocolon
@@ -689,10 +701,17 @@ EOT
   check "nach ungültigen Eingaben keine Config" not test -e /etc/bashclub/zci-bad.conf
   check "nach ungültigen Eingaben kein Ziel" not exists "$ZCI_POOL_DST/bad"
   # Fragen: Antworten aus der Eingabe, Abbruch bei der Bestätigung ändert nichts
-  local out; out=$(printf 'localhost\n2222\n\n\n0 5 * * *\n7\n\n\nn\n' | bashclub-zsync-setup zci-setup5 2>&1)
+  local out; out=$(printf 'localhost\n2222\n\n\n0 5 * * *\n7\n\n\n\nn\n' | bashclub-zsync-setup zci-setup5 2>&1)
   check "Fragen: Antworten übernommen" grep -q "source         localhost (port 2222)" <<< "$out"
   check "Fragen: Zeitplan übernommen" grep -q "schedule       0 5 \* \* \*, snapshots zsync-$host (keep 7)" <<< "$out"
   check "Fragen: Abbruch ändert nichts" not test -e /etc/bashclub/zci-setup5.conf
+  # keep 0: zsync legt keine Snapshots an, keine Frage nach dem Label, kein Label im Filter
+  out=$(printf 'localhost\n\n\n\n\n0\n\n\nn\n' | bashclub-zsync-setup zci-setup5 2>&1)
+  check "keep 0: keine Frage nach dem Label" not grep -q "Snapshot label" <<< "$out"
+  check "keep 0: keine eigenen Snapshots" grep -q "no snapshots of its own (keep 0)" <<< "$out"
+  check "keep 0: Filter ohne Label von zsync" grep -qx "keep here      hourly=24|daily=30|weekly=8|monthly=12" <<< "$out"
+  check "keep 0: Präfix zsync-<name>" grep -q "checkzfs_prefix zsync-zci-setup5 " <<< "$out"
+  check "keep 0: Abbruch ändert nichts" not test -e /etc/bashclub/zci-setup5.conf
   # --root im lokalen Modus: keine Jobbenutzer
   out=$(bashclub-zsync-setup -y -s local -t "$ZCI_POOL_DST/setup4" zci-setup4 2>&1); rc=$?
   equal "Setup lokal als root" 0 "$rc" || echo "$out" | tail -5 | sed 's/^/       /'

@@ -231,6 +231,14 @@ erneut.
 Ab 2.0. Der Benutzer des Laufs darf nicht in den Checkmk-Spool schreiben. Abhilfe auf dem betreffenden Host:
 `install -d -m 3775 -g bashclub-zsync /var/lib/check_mk_agent/spool`.
 
+**`[WARN] … has the same checkzfs_prefix=…: both write the spool file …, the monitoring shows only one of them. …`**
+Ab 2.0. Eine andere Config auf diesem Backupserver schreibt dieselbe Spool-Datei: gleiches `checkzfs_prefix`, gleiches
+`checkzfs_spool_maxage` und derselbe Spool (beide lokal oder beide auf derselben Quelle). Die Läufe ersetzen sich
+gegenseitig die Datei, oder einer darf sie gar nicht ersetzen (nächste Meldung); Checkmk zeigt nur eine der beiden
+Configs. Abhilfe: einer der beiden ein eigenes Präfix geben, wie in
+[Mehrere Quellen](../03-szenarien/05-mehrere-quellen.md#monitoring) beschrieben. Die Meldung prüft nur Configs, die der
+Benutzer des Laufs lesen darf.
+
 **`[WARN] …/<maxage>_<prefix> cannot be replaced by … (e.g. a file of another user, …), the monitoring keeps the old state.`**
 Ab 2.0. Die Spool-Datei gehört einem anderen Benutzer; im Spool-Ordner (Sticky-Bit) darf der Benutzer des Laufs sie
 nicht ersetzen, Checkmk sieht bis dahin den alten Stand. Ursachen: ein Lauf als root mit demselben `checkzfs_prefix`,
