@@ -735,6 +735,24 @@ MIT license; their notice is kept in the copyright file of the packages (`/usr/s
 Contributions: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 
+# Nutzung, Gewährleistung und Haftung
+
+bashclub-zsync ist freie Software der bashclub-Community. Sie wird unentgeltlich und außerhalb einer
+Geschäftstätigkeit unter der GPL-3.0-or-later bereitgestellt: ohne Preis, ohne personenbezogene Daten als Gegenleistung
+und ohne Vertrag. Private Nutzung ist ausdrücklich geduldet und erfolgt auf eigene Gefahr. Die Software kommt ohne
+Gewährleistung, wie in der Lizenz beschrieben; ein Anspruch auf Support, Fehlerbehebung oder Updates besteht nicht.
+
+Die Haftung ist ausgeschlossen, soweit das gesetzlich zulässig ist. Zwingende gesetzliche Haftung bleibt unberührt.
+
+### Use, warranty and liability
+
+bashclub-zsync is free software of the bashclub community, supplied free of charge and outside the course of a
+commercial activity under GPL-3.0-or-later: no price, no personal data in return, no contract. Private use is expressly
+tolerated and at your own risk. The software comes without warranty as set out in the licence; there is no claim to
+support, fixes or updates. Liability is excluded to the extent permitted by law; mandatory statutory liability remains
+unaffected.
+
+
 # Author
 
 ### Thorsten Spille
