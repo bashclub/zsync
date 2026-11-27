@@ -27,13 +27,13 @@ Neu hier: mit dem [Konzept](01-konzept/_index.md) anfangen, dann der
 
 ## Kontakt
 
-| ![](https://code.bashclub.org/bashclub/zsync/raw/branch/main/docs/handbuch/logo-spille-it.png) | ![](https://code.bashclub.org/bashclub/zsync/raw/branch/main/docs/handbuch/logo-bashclub.png) |
-|:---:|:---:|
-| **Spille IT Solutions** | **bashclub** |
-| Thorsten Spille, bashclub-Kernteam, Maintainer von bashclub-zsync | Community rund um Proxmox, ZFS und Linux, entstanden bei der sysops GmbH |
-| Kommerzieller Support, Einrichtung und Wartung | Videos: [YouTube-Kanal sysopstv](https://www.youtube.com/@sysopstv) |
-| [spille-it.de](https://spille-it.de) | [code.bashclub.org](https://code.bashclub.org/bashclub/zsync) |
-| [kontakt@spille-it.de](mailto:kontakt@spille-it.de) | [github.com/bashclub](https://github.com/bashclub) |
+| ![](https://code.bashclub.org/bashclub/zsync/raw/branch/main/docs/handbuch/logo-bashclub.png) |
+|:---:|
+| **bashclub** |
+| Community rund um Proxmox, ZFS und Linux, entstanden bei der sysops GmbH |
+| Maintainer von bashclub-zsync: Thorsten Spille, bashclub-Kernteam |
+| Stammtisch: [stammtisch.bashclub.org](https://stammtisch.bashclub.org/) · Videos: [YouTube-Kanal sysopstv](https://www.youtube.com/@sysopstv) |
+| [code.bashclub.org](https://code.bashclub.org/bashclub/zsync) · [github.com/bashclub](https://github.com/bashclub) |
 
 **Fehler, Fragen, Wünsche:** Issues im Repository [code.bashclub.org/bashclub/zsync](https://code.bashclub.org/bashclub/zsync). Zum
 Kommentieren ist ein Konto bei code.bashclub.org nötig, die Anmeldung geht auch mit einem GitHub-Konto.
